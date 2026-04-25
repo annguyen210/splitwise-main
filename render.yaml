@@ -1,0 +1,43 @@
+services:
+  # Backend Service
+  - type: web
+    name: heartsense-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # Bạn cần tự nhập chuỗi kết nối MongoDB trên giao diện Render
+      - key: JWT_SECRET
+        generateValue: true # Render sẽ tự động tạo một mã bí mật
+      - key: FRONTEND_URL
+        fromService:
+          name: heartsense-frontend
+          type: web
+          property: url
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+
+  # Frontend Service
+  - type: web
+    name: heartsense-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: REACT_APP_API_URL
+        fromService:
+          name: heartsense-backend
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+        # Lưu ý: Render Blueprint hiện tại không hỗ trợ nối chuỗi trực tiếp cho biến môi trường từ service khác.
+        # Biến RENDER_EXTERNAL_URL sẽ trả về dạng https://heartsense-backend.onrender.com
+        # Bạn có thể cần cập nhật lại API url trong code React của bạn (bỏ phần /api ở api.js hoặc thiết lập biến này ở dashboard sau).
